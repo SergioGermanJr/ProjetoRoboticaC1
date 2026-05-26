@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconhecimento de Imagens com Teachable Machine</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Reconhecimento de Imagens</h1>
+        <p>Carregue uma imagem ou use a webcam para classificar.</p>
+        
+        <div class="input-section">
+            <button id="webcam-btn">Usar Webcam</button>
+            <input type="file" id="image-upload" accept="image/*">
+        </div>
+        
+        <div class="media-section">
+            <video id="webcam" autoplay></video>
+            <button id="capture-btn" style="display: none;">Capturar Imagem</button>
+            <canvas id="canvas" style="display: none;"></canvas>
+            <img id="uploaded-image" style="display: none;">
+        </div>
+        
+        <div class="result-section">
+            <h2>Resultado:</h2>
+            <p id="result">Aguardando imagem...</p>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

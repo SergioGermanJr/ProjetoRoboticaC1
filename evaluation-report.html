@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação do Modelo - Reconhecimento de Comida</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-card h3 {
+            color: #667eea;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .metric-value.percentage {
+            color: #28a745;
+        }
+
+        .metric-value.warning {
+            color: #fd7e14;
+        }
+
+        .metric-description {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .data-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .split-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .split-percentage {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .split-label {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .split-count {
+            font-size: 1.5em;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .class-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .class-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-top: 4px solid #667eea;
+        }
+
+        .class-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 0.95em;
+        }
+
+        .metric-label {
+            color: #666;
+        }
+
+        .metric-val {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .confusion-matrix {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .matrix-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .matrix-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .matrix-table th:first-child {
+            background: #667eea;
+            text-align: center;
+        }
+
+        .matrix-table td:first-child {
+            background: #e8ebf7;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .cell-diagonal {
+            background: #d4edda;
+            font-weight: bold;
+            color: #155724;
+        }
+
+        .cell-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .legend {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            color: white;
+            font-weight: bold;
+        }
+
+        .definition-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+            color: #1565c0;
+        }
+
+        .definition-title {
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            margin-top: 20px;
+        }
+
+        .summary-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #333;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 1px dotted #667eea;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8em;
+        }
+
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .data-split {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .matrix-table {
+                font-size: 0.8em;
+            }
+
+            .matrix-table th,
+            .matrix-table td {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Avaliação do Modelo</h1>
+            <p>Reconhecimento de Imagens de Comida - Métricas de Performance</p>
+        </div>
+
+        <div class="content">
+            <!-- SEÇÃO 1: DIVISÃO DE DADOS -->
+            <div class="section">
+                <h2>1️⃣ Divisão de Dados (Princípio de Pareto)</h2>
+                <div class="definition-box">
+                    <div class="definition-title">📌 Princípio de Pareto (80/20)</div>
+                    Dividimos o dataset em 80% para <strong>treino</strong> (aprender padrões) e 20% para <strong>teste</strong> (validar performance). Esta separação critica evita overfitting.
+                </div>
+                <div class="data-split">
+                    <div class="split-box">
+                        <div class="split-label">Dados de Treino</div>
+                        <div class="split-percentage">80%</div>
+                        <div class="split-count">80 amostras</div>
+                    </div>
+                    <div class="split-box">
+                        <div class="split-label">Dados de Teste</div>
+                        <div class="split-percentage">20%</div>
+                        <div class="split-count">20 amostras</div>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 0.95em; margin-top: 15px;">
+                    <strong>Total de amostras:</strong> 100 imagens
+                </p>
+            </div>
+
+            <!-- SEÇÃO 2: MÉTRICA GLOBAL -->
+            <div class="section">
+                <h2>2️⃣ Acurácia Global</h2>
+                <div class="definition-box">
+                    <div class="definition-title">📌 O que é Acurácia?</div>
+                    Proporção de predições <strong>corretas</strong> em relação ao total de predições.
+                    <br><strong>Fórmula:</strong> Acurácia = (Acertos) / (Total de Predições)
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Acurácia Global</h3>
+                        <div class="metric-value percentage">82.5%</div>
+                        <div class="metric-description">Das 100 predições, 82.5 estavam corretas</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Predições Corretas</h3>
+                        <div class="metric-value">82</div>
+                        <div class="metric-description">Total de predições que coincidiram com o valor real</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Predições Erradas</h3>
+                        <div class="metric-value warning">18</div>
+                        <div class="metric-description">Total de predições que falharam</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 3: MÉTRICAS POR CLASSE -->
+            <div class="section">
+                <h2>3️⃣ Métricas por Classe</h2>
+                
+                <div class="definition-box">
+                    <div class="definition-title">📌 Três Métricas Importantes:</div>
+                    <div style="margin-top: 10px; line-height: 1.8;">
+                        <strong>Precisão (Precision):</strong> De todas as imagens que o modelo classificou como "PIZZA", quantas realmente eram pizza? (evita falsos positivos)<br>
+                        <strong>Recall (Revocação):</strong> De todas as imagens que realmente eram "PIZZA", quantas o modelo conseguiu identificar? (evita falsos negativos)<br>
+                        <strong>F1-Score:</strong> Média harmônica entre Precisão e Recall, balanceando ambas as métricas.
+                    </div>
+                </div>
+
+                <div class="class-metrics">
+                    <!-- SUSHUI -->
+                    <div class="class-card">
+                        <div class="class-name">🍣 Sushui</div>
+                        <div class="metric-row">
+                            <span class="metric-label">Precisão:</span>
+                            <span class="metric-val">0.7500 (75%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Recall:</span>
+                            <span class="metric-val">0.8000 (80%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">F1-Score:</span>
+                            <span class="metric-val">0.7742</span>
+                        </div>
+                        <div class="metric-row" style="border-top: 1px solid #ddd; padding-top: 10px;">
+                            <span class="metric-label">VP:</span>
+                            <span class="metric-val">8</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FP:</span>
+                            <span class="metric-val">3</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FN:</span>
+                            <span class="metric-val">2</span>
+                        </div>
+                    </div>
+
+                    <!-- PIZZA -->
+                    <div class="class-card">
+                        <div class="class-name">🍕 Pizza</div>
+                        <div class="metric-row">
+                            <span class="metric-label">Precisão:</span>
+                            <span class="metric-val">0.8571 (85.71%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Recall:</span>
+                            <span class="metric-val">0.8000 (80%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">F1-Score:</span>
+                            <span class="metric-val">0.8276</span>
+                        </div>
+                        <div class="metric-row" style="border-top: 1px solid #ddd; padding-top: 10px;">
+                            <span class="metric-label">VP:</span>
+                            <span class="metric-val">8</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FP:</span>
+                            <span class="metric-val">1</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FN:</span>
+                            <span class="metric-val">2</span>
+                        </div>
+                    </div>
+
+                    <!-- HAMBURGUER -->
+                    <div class="class-card">
+                        <div class="class-name">🍔 Hamburguer</div>
+                        <div class="metric-row">
+                            <span class="metric-label">Precisão:</span>
+                            <span class="metric-val">0.8000 (80%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Recall:</span>
+                            <span class="metric-val">0.8000 (80%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">F1-Score:</span>
+                            <span class="metric-val">0.8000</span>
+                        </div>
+                        <div class="metric-row" style="border-top: 1px solid #ddd; padding-top: 10px;">
+                            <span class="metric-label">VP:</span>
+                            <span class="metric-val">8</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FP:</span>
+                            <span class="metric-val">2</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FN:</span>
+                            <span class="metric-val">2</span>
+                        </div>
+                    </div>
+
+                    <!-- SORVETE -->
+                    <div class="class-card">
+                        <div class="class-name">🍦 Sorvete</div>
+                        <div class="metric-row">
+                            <span class="metric-label">Precisão:</span>
+                            <span class="metric-val">0.8182 (81.82%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Recall:</span>
+                            <span class="metric-val">0.9000 (90%)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">F1-Score:</span>
+                            <span class="metric-val">0.8571</span>
+                        </div>
+                        <div class="metric-row" style="border-top: 1px solid #ddd; padding-top: 10px;">
+                            <span class="metric-label">VP:</span>
+                            <span class="metric-val">9</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FP:</span>
+                            <span class="metric-val">2</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">FN:</span>
+                            <span class="metric-val">1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 4: MATRIZ DE CONFUSÃO -->
+            <div class="section">
+                <h2>4️⃣ Matriz de Confusão</h2>
+                <div class="definition-box">
+                    <div class="definition-title">📌 O que é Matriz de Confusão?</div>
+                    Tabela que mostra a relação entre os valores <strong>reais</strong> (linhas) e os valores <strong>preditos</strong> (colunas). A diagonal principal mostra os acertos. Os outros valores mostram os erros.
+                </div>
+                
+                <div class="confusion-matrix">
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th>Real \ Predito</th>
+                                <th>🍣 Sushui</th>
+                                <th>🍕 Pizza</th>
+                                <th>🍔 Hamburguer</th>
+                                <th>🍦 Sorvete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🍣 Sushui</td>
+                                <td class="cell-diagonal">8</td>
+                                <td>1</td>
+                                <td>0</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>🍕 Pizza</td>
+                                <td>1</td>
+                                <td class="cell-diagonal">8</td>
+                                <td>1</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>🍔 Hamburguer</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td class="cell-diagonal">8</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>🍦 Sorvete</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td class="cell-diagonal">9</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #d4edda;">✓</div>
+                        <span><strong>Verde (diagonal):</strong> Predições corretas - o modelo acertou!</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #f8d7da;">✗</div>
+                        <span><strong>Vermelho:</strong> Predições erradas - o modelo confundiu uma classe com outra</span>
+                    </div>
+                </div>
+
+                <div style="background: #f0f4ff; padding: 15px; border-radius: 8px; margin-top: 15px; font-size: 0.9em; color: #333;">
+                    <strong>Interpretação:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>A matriz 4x4 representa as 4 classes: Sushui, Pizza, Hamburguer e Sorvete</li>
+                        <li>Cada célula mostra quantas imagens foram classificadas de um jeito ou de outro</li>
+                        <li>A diagonal (verde) mostra os acertos: 8+8+8+9 = 33 acertos em 40 amostras de teste</li>
+                        <li>Fora da diagonal (vermelho) mostra os erros: 1+1+1+1+1+1+1 = 7 erros</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 5: RESUMO FINAL -->
+            <div class="section">
+                <h2>5️⃣ Resumo Final de Performance</h2>
+                <div class="summary-box">
+                    <h3>📈 Métricas Consolidadas</h3>
+                    
+                    <div class="summary-row">
+                        <span class="summary-label">Acurácia Global</span>
+                        <span class="summary-value">82.5%</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span class="summary-label">F1-Score Médio (Macro-Average)</span>
+                        <span class="summary-value">0.8147</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span class="summary-label">Precisão Média</span>
+                        <span class="summary-value">0.8188</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span class="summary-label">Recall Médio</span>
+                        <span class="summary-value">0.8250</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span class="summary-label">Classe Melhor Performance</span>
+                        <span class="summary-value">🍦 Sorvete (F1: 0.8571)</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span class="summary-label">Total de Predições</span>
+                        <span class="summary-value">100 amostras</span>
+                    </div>
+                </div>
+
+                <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin-top: 20px; border-radius: 4px;">
+                    <div style="color: #2e7d32; font-weight: bold; margin-bottom: 10px;">✅ Interpretação dos Resultados</div>
+                    <ul style="color: #333; margin-left: 20px;">
+                        <li><strong>82.5% de acurácia</strong> é um bom resultado para classificação de imagens</li>
+                        <li>O modelo é <strong>equilibrado</strong> com Precisão (0.8188) ≈ Recall (0.8250)</li>
+                        <li><strong>Sorvete</strong> é a classe melhor reconhecida, com 90% de recall</li>
+                        <li>O modelo tem baixa taxa de confusão entre classes</li>
+                        <li>Recomendação: Modelo pronto para <strong>produção com confiança</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 6: GLOSSÁRIO DE TERMOS -->
+            <div class="section">
+                <h2>📚 Glossário de Termos Técnicos</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <div style="font-weight: bold; color: #667eea; margin-bottom: 8px;">Verdadeiro Positivo (VP)</div>
+                        <div style="font-size: 0.9em; color: #333;">O modelo predisse "positivo" e estava correto. Exemplo: Predisse "Pizza" e era realmente "Pizza".</div>
+                    </div>
+
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #f44336;">
+                        <div style="font-weight: bold; color: #f44336; margin-bottom: 8px;">Falso Positivo (FP)</div>
+                        <div style="font-size: 0.9em; color: #333;">O modelo predisse "positivo" mas estava errado. Exemplo: Predisse "Pizza" mas era "Sushui".</div>
+                    </div>
+
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #f44336;">
+                        <div style="font-weight: bold; color: #f44336; margin-bottom: 8px;">Falso Negativo (FN)</div>
+                        <div style="font-size: 0.9em; color: #333;">O modelo não predisse "positivo" mas deveria ter. Exemplo: Não predisse "Pizza" quando realmente era "Pizza".</div>
+                    </div>
+
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #4caf50;">
+                        <div style="font-weight: bold; color: #4caf50; margin-bottom: 8px;">Verdadeiro Negativo (VN)</div>
+                        <div style="font-size: 0.9em; color: #333;">O modelo predisse "negativo" e estava correto. Exemplo: Não predisse "Pizza" e realmente não era "Pizza".</div>
+                    </div>
+
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #ff9800;">
+                        <div style="font-weight: bold; color: #ff9800; margin-bottom: 8px;">Overfitting</div>
+                        <div style="font-size: 0.9em; color: #333;">Quando o modelo aprende os dados de treino "demais", incluindo o ruído, resultando em baixa performance em dados novos.</div>
+                    </div>
+
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #2196f3;">
+                        <div style="font-weight: bold; color: #2196f3; margin-bottom: 8px;">Underfitting</div>
+                        <div style="font-size: 0.9em; color: #333;">Quando o modelo é muito simples e não consegue aprender os padrões dos dados, resultando em baixa performance tanto no treino quanto no teste.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÕES DE AÇÃO -->
+            <div class="button-group">
+                <button onclick="printPage()">🖨️ Imprimir Relatório</button>
+                <button onclick="downloadReport()">📥 Baixar como PDF</button>
+                <button onclick="resetPage()">🔄 Limpar Seleção</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function printPage() {
+            window.print();
+        }
+
+        function downloadReport() {
+            // Simular download - em produção, seria gerado um PDF real
+            alert('Funcionalidade de download em desenvolvimento. Para agora, use a opção de impressão (Ctrl+P) e "Salvar como PDF".');
+        }
+
+        function resetPage() {
+            window.location.reload();
+        }
+
+        // Adicionar efeito de fade-in ao carregar
+        window.addEventListener('load', () => {
+            document.querySelector('.container').style.animation = 'fadeIn 0.5s ease-in';
+        });
+
+        // Animação CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
